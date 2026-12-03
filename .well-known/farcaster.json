@@ -1,4 +1,9 @@
 {
+  "accountAssociation": {
+    "header": "eyJmaWQiOjMzNDc5MCwidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweDRENjg1NjJhZTkyQThkODUxM0JENjhEOUE3Y2I4MzZmMjlhMjZDYzEifQ",
+    "payload": "eyJkb21haW4iOiJmYy1taW5pYXBwLXR3by52ZXJjZWwuYXBwIn0",
+    "signature": "nmlqlSLivnAQFGJEu+XMkjA1aakjUTGWuVC4sqrKONFJkn9mMPDNHnm4q/wteHr198aCqbYH49ybeq6BDy6Arxs="
+  },
   "miniapp": {
     "version": "1",
     "name": "Risk Size",
