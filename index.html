@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Risk Size — position calculator</title>
+<meta name="description" content="Position size from your risk, not from your mood. Works inside Farcaster." />
+<meta property="og:title" content="Risk Size" />
+<meta property="og:description" content="Position size from your risk, not from your mood." />
+<meta property="og:image" content="https://monter7770.github.io/fc-risk/og.png" />
+<meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://monter7770.github.io/fc-risk/og.png","button":{"title":"Open Risk Size","action":{"type":"launch_frame","name":"Risk Size","url":"https://monter7770.github.io/fc-risk/","splashImageUrl":"https://monter7770.github.io/fc-risk/icon.png","splashBackgroundColor":"#0b1020"}}}' />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://monter7770.github.io/fc-risk/og.png" />
+<style>
+  :root{
+    --bg:#080b14; --panel:#121a2b; --panel2:#0f1626; --line:#22304a;
+    --text:#eaf0fb; --muted:#8b9ab5; --green:#3ddc97; --red:#ff6b6b; --acc:#6e83ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 50% -10%, #16233d 0%, var(--bg) 60%);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+    min-height:100vh; padding:18px 14px 32px;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+  h1{font-size:19px;margin:0;letter-spacing:-.2px}
+  .sub{color:var(--muted);font-size:12.5px;margin:2px 0 0}
+  .lang{background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    border-radius:9px;padding:6px 10px;font-size:12px;cursor:pointer}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  input{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+    color:var(--text);font-size:17px;padding:12px 13px;font-variant-numeric:tabular-nums;
+    outline:none;
+  }
+  input:focus{border-color:var(--acc)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .out{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+  .out .k{font-size:11.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .out .v{font-size:21px;font-weight:650;margin-top:5px;font-variant-numeric:tabular-nums}
+  .big{grid-column:1 / -1}
+  .big .v{font-size:30px;color:var(--green)}
+  .warn{grid-column:1 / -1;background:rgba(255,107,107,.09);border:1px solid rgba(255,107,107,.4);
+    color:#ffb3b3;border-radius:12px;padding:10px 12px;font-size:12.5px;display:none}
+  footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:14px;line-height:1.5}
+  a{color:var(--acc);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1 id="title">Risk Size</h1>
+        <p class="sub" id="subtitle">Position size from your risk, not from your mood</p>
+      </div>
+    </div>
+    <button class="lang" id="langBtn">RU</button>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label id="lDep">Deposit, USDC</label>
+        <input id="dep" inputmode="decimal" value="39" />
+      </div>
+      <div>
+        <label id="lRisk">Risk, %</label>
+        <input id="risk" inputmode="decimal" value="1" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label id="lEntry">Entry</label>
+        <input id="entry" inputmode="decimal" value="57000" />
+      </div>
+      <div>
+        <label id="lStop">Stop</label>
+        <input id="stop" inputmode="decimal" value="56500" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label id="lTarget">Target (optional)</label>
+        <input id="target" inputmode="decimal" value="58200" />
+      </div>
+      <div>
+        <label id="lLev">Max leverage, x</label>
+        <input id="lev" inputmode="decimal" value="3" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid">
+      <div class="out big"><div class="k" id="oSizeK">Position size</div><div class="v" id="oSize">—</div></div>
+      <div class="out"><div class="k" id="oRiskK">Risk in $</div><div class="v" id="oRisk">—</div></div>
+      <div class="out"><div class="k" id="oNotionalK">Notional</div><div class="v" id="oNotional">—</div></div>
+      <div class="out"><div class="k" id="oLevK">Leverage</div><div class="v" id="oLev">—</div></div>
+      <div class="out"><div class="k" id="oRRK">R : R</div><div class="v" id="oRR">—</div></div>
+      <div class="warn" id="warn"></div>
+    </div>
+  </div>
+
+  <footer id="foot">
+    Stop is set before entry — not after.<br/>
+    Built as a Farcaster Mini App.
+  </footer>
+</div>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const T = {
+    en: {title:"Risk Size", subtitle:"Position size from your risk, not from your mood",
+      dep:"Deposit, USDC", risk:"Risk, %", entry:"Entry", stop:"Stop", target:"Target (optional)", lev:"Max leverage, x",
+      sizeK:"Position size", riskK:"Risk in $", notionalK:"Notional", levK:"Leverage", rrK:"R : R",
+      warn:(n,m)=>`Leverage ${n}x is above your ${m}x limit. Cut the size or widen the stop.`,
+      foot:"Stop is set before entry — not after.<br/>Built as a Farcaster Mini App."},
+    ru: {title:"Риск-калькулятор", subtitle:"Размер позиции от риска, а не от настроения",
+      dep:"Депозит, USDC", risk:"Риск, %", entry:"Вход", stop:"Стоп", target:"Цель (необязательно)", lev:"Макс. плечо, x",
+      sizeK:"Размер позиции", riskK:"Риск, $", notionalK:"Объём, $", levK:"Плечо", rrK:"R : R",
+      warn:(n,m)=>`Плечо ${n}x выше твоего лимита ${m}x. Уменьши размер или расширь стоп.`,
+      foot:"Стоп ставится до входа, а не после.<br/>Сделано как Mini App для Farcaster."}
+  };
+  let lang = localStorage.getItem("rs_lang") || "en";
+
+  function applyLang(){
+    const t = T[lang];
+    $("title").textContent = t.title;
+    $("subtitle").textContent = t.subtitle;
+    $("lDep").textContent = t.dep; $("lRisk").textContent = t.risk;
+    $("lEntry").textContent = t.entry; $("lStop").textContent = t.stop;
+    $("lTarget").textContent = t.target; $("lLev").textContent = t.lev;
+    $("oSizeK").textContent = t.sizeK; $("oRiskK").textContent = t.riskK;
+    $("oNotionalK").textContent = t.notionalK; $("oLevK").textContent = t.levK; $("oRRK").textContent = t.rrK;
+    $("foot").innerHTML = t.foot;
+    $("langBtn").textContent = lang === "en" ? "RU" : "EN";
+    document.documentElement.lang = lang;
+  }
+
+  const num = (id) => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : 0; };
+  const fmt = (v, d=2) => v.toLocaleString(lang === "ru" ? "ru-RU" : "en-US", {maximumFractionDigits:d, minimumFractionDigits:0});
+
+  function calc(){
+    const dep = num("dep"), riskPct = num("risk"), entry = num("entry"), stop = num("stop"),
+          target = num("target"), maxLev = num("lev");
+    const riskUsd = dep * riskPct / 100;
+    const dist = Math.abs(entry - stop);
+    const warn = $("warn");
+    if (!entry || !dist || !riskUsd) {
+      $("oSize").textContent = $("oRisk").textContent = $("oNotional").textContent = $("oLev").textContent = $("oRR").textContent = "—";
+      warn.style.display = "none";
+      return;
+    }
+    const size = riskUsd / dist;             // coins
+    const notional = size * entry;
+    const lev = notional / dep;
+    $("oSize").textContent = fmt(size, 6);
+    $("oRisk").textContent = "$" + fmt(riskUsd, 2);
+    $("oNotional").textContent = "$" + fmt(notional, 2);
+    $("oLev").textContent = fmt(lev, 2) + "x";
+    if (target && Math.abs(target - entry) > 0) {
+      const rr = Math.abs(target - entry) / dist;
+      $("oRR").textContent = "1 : " + fmt(rr, 2);
+    } else {
+      $("oRR").textContent = "—";
+    }
+    if (maxLev && lev > maxLev + 0.001) {
+      warn.textContent = T[lang].warn(fmt(lev,2), fmt(maxLev,2));
+      warn.style.display = "block";
+      $("oLev").style.color = "var(--red)";
+    } else {
+      warn.style.display = "none";
+      $("oLev").style.color = "";
+    }
+    ["dep","risk","entry","stop","target","lev"].forEach(id => localStorage.setItem("rs_" + id, $(id).value));
+  }
+
+  ["dep","risk","entry","stop","target","lev"].forEach(id => {
+    const saved = localStorage.getItem("rs_" + id);
+    if (saved !== null) $(id).value = saved;
+    $(id).addEventListener("input", calc);
+  });
+  $("langBtn").addEventListener("click", () => { lang = lang === "en" ? "ru" : "en"; localStorage.setItem("rs_lang", lang); applyLang(); calc(); });
+
+  applyLang(); calc();
+
+  // Сообщаем хосту, что мини-апп загрузился
+  try {
+    const sdk = await import("https://esm.sh/@farcaster/miniapp-sdk");
+    await sdk.sdk.actions.ready();
+  } catch (e) { /* вне Farcaster просто работаем как сайт */ }
+</script>
+</body>
+</html>
