@@ -8,7 +8,7 @@
     "version": "1",
     "name": "Risk Size",
     "subtitle": "Position size from your risk",
-    "description": "Position size calculator: deposit, risk %, entry and stop in — size, notional, leverage and R:R out. Built for traders who size by risk, not by mood.",
+    "description": "Position size calculator: deposit, risk percent, entry and stop in - size, notional, leverage and R:R out. Built for traders who size by risk, not by mood.",
     "iconUrl": "https://fc-miniapp-two.vercel.app/icon.png",
     "homeUrl": "https://fc-miniapp-two.vercel.app/",
     "imageUrl": "https://fc-miniapp-two.vercel.app/og.png",
