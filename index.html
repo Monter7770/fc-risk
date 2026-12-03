@@ -68,7 +68,7 @@
   <div class="card">
     <div class="row">
       <div>
-        <label id="lDep">Deposit, USDT</label>
+        <label id="lDep">Deposit, USDC</label>
         <input id="dep" inputmode="decimal" value="39" />
       </div>
       <div>
@@ -119,12 +119,12 @@
   const $ = (id) => document.getElementById(id);
   const T = {
     en: {title:"Risk Size", subtitle:"Position size from your risk, not from your mood",
-      dep:"Deposit, USDT", risk:"Risk, %", entry:"Entry", stop:"Stop", target:"Target (optional)", lev:"Max leverage, x",
+      dep:"Deposit, USDC", risk:"Risk, %", entry:"Entry", stop:"Stop", target:"Target (optional)", lev:"Max leverage, x",
       sizeK:"Position size", riskK:"Risk in $", notionalK:"Notional", levK:"Leverage", rrK:"R : R",
       warn:(n,m)=>`Leverage ${n}x is above your ${m}x limit. Cut the size or widen the stop.`,
       foot:"Stop is set before entry — not after.<br/>Built as a Farcaster Mini App."},
     ru: {title:"Риск-калькулятор", subtitle:"Размер позиции от риска, а не от настроения",
-      dep:"Депозит, USDT", risk:"Риск, %", entry:"Вход", stop:"Стоп", target:"Цель (необязательно)", lev:"Макс. плечо, x",
+      dep:"Депозит, USDC", risk:"Риск, %", entry:"Вход", stop:"Стоп", target:"Цель (необязательно)", lev:"Макс. плечо, x",
       sizeK:"Размер позиции", riskK:"Риск, $", notionalK:"Объём, $", levK:"Плечо", rrK:"R : R",
       warn:(n,m)=>`Плечо ${n}x выше твоего лимита ${m}x. Уменьши размер или расширь стоп.`,
       foot:"Стоп ставится до входа, а не после.<br/>Сделано как Mini App для Farcaster."}
